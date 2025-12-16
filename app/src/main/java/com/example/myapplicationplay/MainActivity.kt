@@ -1,66 +1,72 @@
 package com.example.myapplicationplay
 
-
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.runtime.*
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.myapplicationplay.ui.theme.MyApplicationplayTheme
-import com.example.myapplicationplay.ui.theme.Juegos
 import com.example.myapplicationplay.ui.theme.AgregarJuegoScreen
 import com.example.myapplicationplay.ui.theme.CarritoScreen
+import com.example.myapplicationplay.ui.theme.Juegos
+import com.example.myapplicationplay.ui.theme.LoginScreen
+import com.example.myapplicationplay.ui.theme.MyApplicationplayTheme
 import com.example.myapplicationplay.viewmodel.JuegoViewModel
 import com.example.myapplicationplay.viewmodel.JuegoViewModelFactory
+import com.example.myapplicationplay.viewmodel.UserSession
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: JuegoViewModel by viewModels {
+        JuegoViewModelFactory(application)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        UserSession.init(this)
+
         setContent {
             MyApplicationplayTheme {
-                // Estado para controlar la pantalla actual
-                var currentScreen by remember { mutableStateOf<Screen>(Screen.ListaJuegos) }
+                var currentScreen by remember { mutableStateOf("login") }
 
-                // ViewModel con factory
-                val viewModel: JuegoViewModel = viewModel(
-                    factory = JuegoViewModelFactory(this)
-                )
-
-                // Inicializar datos de ejemplo cuando la app inicia
                 LaunchedEffect(Unit) {
+                    // Inicializamos datos de ejemplo si es necesario
                     viewModel.inicializarDatosEjemplo()
+
+                    // Si ya estaba logueado, saltamos al inicio
+                    if (UserSession.isLoggedIn()) {
+                        currentScreen = "juegos"
+                    }
                 }
 
-                // Navegación entre pantallas
                 when (currentScreen) {
-                    Screen.ListaJuegos -> {
+                    "login" -> {
+                        LoginScreen(onLoginSuccess = {
+                            UserSession.setLoggedIn(true)
+                            currentScreen = "juegos"
+                        })
+                    }
+                    "juegos" -> {
                         Juegos(
                             viewModel = viewModel,
-                            onAgregarJuegoClick = { currentScreen = Screen.AgregarJuego },
-                            onCarritoClick = { currentScreen = Screen.Carrito }
+                            onAgregarJuegoClick = { currentScreen = "agregar" },
+                            onCarritoClick = { currentScreen = "carrito" }
                         )
                     }
-                    Screen.AgregarJuego -> {
+                    "agregar" -> {
                         AgregarJuegoScreen(
                             viewModel = viewModel,
-                            onBack = { currentScreen = Screen.ListaJuegos }
+                            onBack = { currentScreen = "juegos" }
                         )
                     }
-                    Screen.Carrito -> {
+                    "carrito" -> {
                         CarritoScreen(
                             viewModel = viewModel,
-                            onBack = { currentScreen = Screen.ListaJuegos }
+                            onBack = { currentScreen = "juegos" },
+                            onCompraExitosa = { currentScreen = "juegos" }
                         )
                     }
                 }
             }
         }
     }
-}
-
-// Sellado para las diferentes pantallas
-sealed class Screen {
-    object ListaJuegos : Screen()
-    object AgregarJuego : Screen()
-    object Carrito : Screen()
 }

@@ -19,4 +19,12 @@ class JuegoRepository(private val juegoDao: JuegoDao) {
     suspend fun removerDelCarrito(id: Long) = juegoDao.actualizarEstadoCarrito(id, false)
 
     suspend fun actualizarCantidad(id: Long, cantidad: Int) = juegoDao.actualizarCantidad(id, cantidad)
+
+    suspend fun contarJuegos(): Int {
+        return juegoDao.contarJuegos()
+    }
+
+    suspend fun vaciarCarrito() {
+        juegoDao.vaciarCarrito()
+    }
 }

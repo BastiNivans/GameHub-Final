@@ -10,7 +10,10 @@ data class Juego(
     val nombre: String,
     val descripcion: String,
     val precio: Double,
-    val imagen: String = "",
+    val categoria: String = "Acción",
     val enCarrito: Boolean = false,
-    val cantidad: Int = 1
+    val comprado: Boolean = false,
+    val cantidad: Int = 1,
+    val imagenResId: Int,
+    val imagenUri: String? = null
 )

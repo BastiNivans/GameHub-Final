@@ -25,4 +25,10 @@ interface JuegoDao {
 
     @Query("UPDATE juegos SET cantidad = :cantidad WHERE id = :id")
     suspend fun actualizarCantidad(id: Long, cantidad: Int)
+
+    @Query("SELECT COUNT(id) FROM juegos")
+    suspend fun contarJuegos(): Int
+
+    @Query("UPDATE juegos SET enCarrito = 0, cantidad = 1 WHERE enCarrito = 1")
+    suspend fun vaciarCarrito()
 }
